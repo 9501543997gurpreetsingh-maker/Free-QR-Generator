@@ -2,7 +2,7 @@
 
 Generate permanent, high-resolution custom QR codes for **Website URLs, Auto-Connect WiFi, WhatsApp, and SMS** directly in your browser without any signup or server uploads.
 
-🌐 **Live Web App:** [https://netlify.app](https://netlify.app)
+🌐 **Live Web App:** https://qrfreegenerator.netlify.app
 
 ### ✨ Key Features
 - **100% Client-Side Privacy:** Your WiFi passwords and phone numbers never leave your browser.

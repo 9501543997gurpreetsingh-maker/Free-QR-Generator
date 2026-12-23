@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free WiFi QR Code Generator - Auto Connect Without Password</title>
+  <meta name="description" content="Free WiFi QR Code Generator – create a scannable QR code for your WiFi network so guests, customers, or Airbnb visitors can auto-connect without typing a password. Works with WPA/WEP, high‑res PNG download." />
+  <meta name="keywords" content="WiFi QR code, free WiFi QR generator, auto connect WiFi, Airbnb WiFi QR, cafe WiFi QR, share WiFi without password" />
+  <meta name="author" content="WiFi QR Tools" />
+  <link rel="canonical" href="https://example.com/wifi-qr.html" />
+  <!-- Tailwind CSS CDN (via CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QRCode.js CDN (Cloudflare) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Font Awesome (optional for icons, but not required) -->
+  <style>
+    /* small custom tweaks: neon glow */
+    .neon-glow {
+      box-shadow: 0 0 6px #22d3ee, 0 0 14px #0891b2;
+    }
+    .qr-container canvas,
+    .qr-container img {
+      display: block;
+      width: 100% !important;
+      height: auto !important;
+      border-radius: 1rem;
+      background: #0f172a;
+      padding: 10px;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.7);
+    }
+    /* light scan effect on the card */
+    .card-scan {
+      background-image: radial-gradient(circle at 30% 10%, rgba(34,211,238,0.15) 0%, transparent 70%);
+    }
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      border: none;
+      width: 100%;
+      height: 3rem;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: 2px solid #0891b2;
+      border-radius: 0.75rem;
+      box-shadow: 0 0 12px #22d3ee;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased">
+
+  <!-- Header with index link -->
+  <header class="border-b border-cyan-900/50 bg-slate-950/80 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-5 py-4 flex justify-between items-center">
+      <a href="index.html" class="flex items-center gap-2 text-xl font-bold text-cyan-400 hover:text-cyan-300 transition">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" />
+        </svg>
+        <span class="tracking-tight">WiFi QR<span class="text-cyan-500">.gen</span></span>
+      </a>
+      <nav class="text-sm font-medium">
+        <a href="index.html" class="hover:text-cyan-300 transition px-3 py-1 rounded-full hover:bg-cyan-900/30">Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-5 py-10 space-y-16">
+
+    <!-- Hero + generator section -->
+    <section class="grid md:grid-cols-2 gap-10 items-start">
+      <!-- Left: form -->
+      <div class="bg-slate-900/60 p-6 rounded-3xl border border-cyan-800/60 card-scan shadow-2xl shadow-cyan-950/40">
+        <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-cyan-500 mb-2">Free WiFi QR Code Generator</h1>
+        <p class="text-cyan-200/80 mb-6 text-sm flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+          Auto-connect without typing a password
+        </p>
+
+        <div class="space-y-5">
+          <!-- SSID -->
+          <div>
+            <label for="ssid" class="block text-cyan-300 text-sm font-semibold mb-1">WiFi Network Name (SSID)</label>
+            <input type="text" id="ssid" value="MyWiFi" placeholder="e.g. Cafe_Guest" 
+                   class="w-full bg-slate-950 border border-cyan-800/70 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition" />
+          </div>
+
+          <!-- Password -->
+          <div>
+            <label for="password" class="block text-cyan-300 text-sm font-semibold mb-1">Password</label>
+            <input type="text" id="password" value="password123" placeholder="WiFi password" 
+                   class="w-full bg-slate-950 border border-cyan-800/70 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition" />
+          </div>
+
+          <!-- Encryption -->
+          <div>
+            <label for="encryption" class="block text-cyan-300 text-sm font-semibold mb-1">Encryption Type</label>
+            <select id="encryption" class="w-full bg-slate-950 border border-cyan-800/70 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition">
+              <option value="WPA" selected>WPA / WPA2 / WPA3 (recommended)</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">No password (open network)</option>
+            </select>
+          </div>
+
+          <!-- Colors -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label for="fgColor" class="block text-cyan-300 text-sm font-semibold mb-1">Foreground</label>
+              <input type="color" id="fgColor" value="#22d3ee" class="rounded-xl" />
+              <p class="text-xs text-cyan-500/70 mt-1">Neon cyan default</p>
+            </div>
+            <div>
+              <label for="bgColor" class="block text-cyan-300 text-sm font-semibold mb-1">Background</label>
+              <input type="color" id="bgColor" value="#0f172a" class="rounded-xl" />
+              <p class="text-xs text-cyan-500/70 mt-1">Dark slate default</p>
+            </div>
+          </div>
+
+          <!-- Download button -->
+          <button id="downloadBtn" 
+                  class="w-full mt-2 bg-gradient-to-r from-cyan-600 to-cyan-500 hover:from-cyan-500 hover:to-cyan-400 text-slate-950 font-bold py-3 px-4 rounded-xl transition duration-200 neon-glow flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            Download High‑Res PNG
+          </button>
+          <p class="text-xs text-center text-cyan-600/60">PNG • 1024×1024 • Print ready</p>
+        </div>
+      </div>
+
+      <!-- Right: QR preview -->
+      <div class="flex flex-col items-center justify-center bg-slate-900/40 p-6 rounded-3xl border border-cyan-800/40 backdrop-blur-sm">
+        <h2 class="text-cyan-300 text-lg font-semibold mb-4 flex items-center gap-2">
+          <span class="w-2 h-2 bg-cyan-400 rounded-full"></span> Live QR Preview
+        </h2>
+        <div id="qrcode" class="qr-container w-full max-w-[280px] mx-auto flex justify-center"></div>
+        <p class="text-xs text-cyan-500/60 mt-4 text-center">Scan with any smartphone camera</p>
+      </div>
+    </section>
+
+    <!-- SEO Guide: ~300 words -->
+    <section class="prose prose-invert prose-cyan max-w-none bg-slate-900/30 p-8 rounded-3xl border border-cyan-900/40">
+      <h2 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-cyan-500 mb-4">Why WiFi QR Codes Are a Game‑Changer for Guests &amp; Customers</h2>
+      <div class="text-slate-300 space-y-4 text-base leading-relaxed">
+        <p><strong class="text-cyan-300">Airbnb hosts &amp; vacation rentals:</strong> Nothing frustrates guests more than hunting for a tiny password scribbled on a router. A WiFi QR code lets guests connect in seconds — just scan and go. It eliminates “what’s the WiFi password?” messages and keeps your check‑in experience effortless. Print the code and place it on the fridge, nightstand, or welcome book.</p>
+        <p><strong class="text-cyan-300">Cafes, bars &amp; restaurants:</strong> Turn your WiFi into a seamless perk. A QR code on the table or counter means customers connect instantly without waiting for staff. No more sharing long, complex passwords across the room. It also reduces typos and lets you keep the network secure with a strong password that nobody has to type.</p>
+        <p><strong class="text-cyan-300">Homes &amp; offices:</strong> Hosting friends or onboarding new employees? A WiFi QR code on the guest room wall or in the lobby makes everyone feel welcome. You can generate a code with your network name, encryption, and password — the standard <code class="text-cyan-300 bg-slate-800 px-1.5 py-0.5 rounded">WIFI:S:SSID;T:WPA;P:password;;</code> format is supported by iOS and Android natively. Just point the camera and tap to join.</p>
+        <p>This free WiFi QR code generator outputs a high‑resolution PNG (1024px) so you can print it on cards, stickers, or posters. The dark‑slate and neon‑cyan theme isn’t just stylish — high contrast ensures scanning reliability. Customize foreground/background colors to match your brand, but always test with a phone camera. With no sign‑up and no expiry, you can create as many WiFi QR codes as you need. Share the code, not the password — it’s faster, friendlier, and more professional.</p>
+        <p class="text-cyan-400/80 text-sm pt-2"><em>Pro tip: For open networks choose “nopass”, and leave the password field empty.</em></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer with all links -->
+  <footer class="border-t border-cyan-900/50 bg-slate-950/90 mt-12">
+    <div class="max-w-5xl mx-auto px-5 py-8">
+      <div class="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-medium text-cyan-400/90">
+        <a href="index.html" class="hover:text-cyan-300 transition">Home</a>
+        <a href="wifi-qr.html" class="hover:text-cyan-300 transition">WiFi QR</a>
+        <a href="whatsapp-qr.html" class="hover:text-cyan-300 transition">WhatsApp QR</a>
+        <a href="bulk-qr.html" class="hover:text-cyan-300 transition">Bulk QR</a>
+        <a href="about.html" class="hover:text-cyan-300 transition">About</a>
+        <a href="privacy.html" class="hover:text-cyan-300 transition">Privacy</a>
+        <a href="contact.html" class="hover:text-cyan-300 transition">Contact</a>
+      </div>
+      <div class="text-center text-xs text-cyan-700/70 mt-6">
+        © 2025 WiFi QR Generator. Auto‑connect without typing passwords.
+      </div>
+    </div>
+  </footer>
+
+  <!-- QR generation + download logic -->
+  <script>
+    (function() {
+      const qrcodeContainer = document.getElementById('qrcode');
+      const ssidInput = document.getElementById('ssid');
+      const passwordInput = document.getElementById('password');
+      const encryptionSelect = document.getElementById('encryption');
+      const fgColorInput = document.getElementById('fgColor');
+      const bgColorInput = document.getElementById('bgColor');
+      const downloadBtn = document.getElementById('downloadBtn');
+
+      let qrInstance = null;
+
+      // Build WiFi string with proper escaping: WIFI:S:<SSID>;T:<ENCRYPTION>;P:<PASSWORD>;;
+      function buildWifiString() {
+        let ssid = ssidInput.value.trim();
+        const encryption = encryptionSelect.value;
+        let password = passwordInput.value;
+
+        // Escape special characters as per QR standard: \, ;, ,, :, "
+        // We'll escape \ ; , : " with backslash
+        function escapeWifi(str) {
+          return str.replace(/([\\;,:"])/g, '\\$1');
+        }
+
+        // SSID can contain any character, must escape
+        let escapedSsid = escapeWifi(ssid);
+
+        // For encryption: if "nopass", password should be empty (or ignored)
+        let encryptedPassword = (encryption === 'nopass') ? '' : escapeWifi(password);
+
+        // Format: WIFI:S:<SSID>;T:<ENCRYPTION>;P:<PASSWORD>;;
+        return `WIFI:S:${escapedSsid};T:${encryption};P:${encryptedPassword};;`;
+      }
+
+      // Generate QR with current inputs and color options
+      function generateQR() {
+        if (!qrcodeContainer) return;
+        
+        // Remove old QR
+        qrcodeContainer.innerHTML = '';
+
+        const wifiString = buildWifiString();
+        const fg = fgColorInput.value;
+        const bg = bgColorInput.value;
+
+        // Create new QRCode instance
+        // QRCode.js supports colorDark / colorLight
+        try {
+          qrInstance = new QRCode(qrcodeContainer, {
+            text: wifiString,
+            width: 280,
+            height: 280,
+            colorDark: fg,
+            colorLight: bg,
+            correctLevel: QRCode.CorrectLevel.H  // High error correction
+          });
+        } catch (e) {
+          console.warn('QR generation error:', e);
+          // fallback: basic QR with default colors
+          qrInstance = new QRCode(qrcodeContainer, {
+            text: wifiString,
+            width: 280,
+            height: 280,
+            colorDark: "#22d3ee",
+            colorLight: "#0f172a",
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        }
+      }
+
+      // Download high-res PNG (1024x1024)
+      function downloadHighResPNG() {
+        // Re-generate a fresh QR to a temporary container at high resolution
+        const tempDiv = document.createElement('div');
+        tempDiv.style.position = 'absolute';
+        tempDiv.style.left = '-9999px';
+        tempDiv.style.top = '-9999px';
+        document.body.appendChild(tempDiv);
+
+        const wifiString = buildWifiString();
+        const fg = fgColorInput.value;
+        const bg = bgColorInput.value;
+
+        // Generate at 1024x1024 using QRCode.js
+        new QRCode(tempDiv, {
+          text: wifiString,
+          width: 1024,
+          height: 1024,
+          colorDark: fg,
+          colorLight: bg,
+          correctLevel: QRCode.CorrectLevel.H
+        });
+
+        // QRCode.js may render as canvas or img, so we grab the first child
+        const qrElement = tempDiv.querySelector('canvas') || tempDiv.querySelector('img');
+        if (!qrElement) {
+          alert('Could not generate high-res QR. Please try again.');
+          document.body.removeChild(tempDiv);
+          return;
+        }
+
+        let dataURL;
+        if (qrElement.tagName === 'CANVAS') {
+          dataURL = qrElement.toDataURL('image/png');
+        } else {
+          // it's an image, but might need to draw to canvas for consistent png
+          const canvas = document.createElement('canvas');
+          canvas.width = 1024;
+          canvas.height = 1024;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(qrElement, 0, 0, 1024, 1024);
+          dataURL = canvas.toDataURL('image/png');
+        }
+
+        // Trigger download
+        const link = document.createElement('a');
+        link.download = `wifi-qr-${ssidInput.value.trim().replace(/\s+/g, '-') || 'network'}.png`;
+        link.href = dataURL;
+        link.click();
+
+        // Clean up
+        document.body.removeChild(tempDiv);
+      }
+
+      // Add event listeners for live update
+      const inputs = [ssidInput, passwordInput, encryptionSelect, fgColorInput, bgColorInput];
+      inputs.forEach(input => {
+        input.addEventListener('input', generateQR);
+        input.addEventListener('change', generateQR);
+      });
+
+      // Download button event
+      downloadBtn.addEventListener('click', downloadHighResPNG);
+
+      // Initial generation
+      generateQR();
+    })();
+  </script>
+</body>
+</html>

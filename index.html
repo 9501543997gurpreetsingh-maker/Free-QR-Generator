@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="SHv5AYUWvMMhU7NY20Yw9NwA0Fv2t2q5pvwUq9gVqUQ" />
+    <meta name="8e9a75e6a63664d31d17abe150fd0608f7b7c322" content="8e9a75e6a63664d31d17abe150fd0608f7b7c322" />
+    <title>Free QR Generator · Premium</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- QRCode.js CDN (stable) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- html5-qrcode CDN (live scanner) -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <!-- Font Awesome (icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Premium glass & neon effects */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(34, 211, 238, 0.1) inset;
+            transition: border 0.25s, box-shadow 0.25s;
+        }
+        .glass-card:hover {
+            border-color: rgba(34, 211, 238, 0.6);
+            box-shadow: 0 8px 32px rgba(34, 211, 238, 0.15), 0 0 0 1px rgba(34, 211, 238, 0.3) inset;
+        }
+        .tab-active {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.25), rgba(99, 102, 241, 0.2));
+            border-bottom: 2px solid #22d3ee;
+            color: #a5f3fc;
+            text-shadow: 0 0 12px rgba(34, 211, 238, 0.4);
+        }
+        .tab-inactive {
+            color: #94a3b8;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-inactive:hover {
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.03);
+        }
+        .neon-input {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(51, 65, 85, 0.8);
+            color: #f1f5f9;
+            transition: all 0.2s;
+        }
+        .neon-input:focus {
+            border-color: #22d3ee;
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
+            outline: none;
+        }
+        .btn-neon {
+            background: linear-gradient(135deg, #0ea5e9, #6366f1);
+            color: white;
+            transition: all 0.2s;
+            box-shadow: 0 0 12px rgba(34, 211, 238, 0.3);
+        }
+        .btn-neon:hover {
+            box-shadow: 0 0 24px rgba(34, 211, 238, 0.6);
+            transform: translateY(-1px);
+        }
+        .btn-neon:active {
+            transform: scale(0.98);
+        }
+        .btn-outline-neon {
+            background: transparent;
+            border: 1px solid #22d3ee;
+            color: #22d3ee;
+            transition: all 0.2s;
+        }
+        .btn-outline-neon:hover {
+            background: rgba(34, 211, 238, 0.1);
+            box-shadow: 0 0 16px rgba(34, 211, 238, 0.3);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #22d3ee;
+            border-radius: 8px;
+        }
+        .canvas-container {
+            background: #0f172a;
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            box-shadow: 0 0 40px rgba(34, 211, 238, 0.1);
+        }
+        #qrCanvas {
+            image-rendering: crisp-edges;
+            image-rendering: pixelated;
+        }
+        .history-item:hover {
+            background: rgba(34, 211, 238, 0.08);
+            border-color: #22d3ee;
+        }
+        /* Live scanner video container */
+        #reader {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(34, 211, 238, 0.4);
+        }
+        #reader video {
+            border-radius: 12px;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4486642768316708"
+     crossorigin="anonymous"></script>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased min-h-screen p-4 md:p-6">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+            <div>
+                <h1 class="text-3xl md:text-4xl font-extrabold bg-gradient-to-r from-cyan-300 via-teal-300 to-indigo-400 bg-clip-text text-transparent flex items-center gap-3">
+                    <i class="fas fa-qrcode text-cyan-400"></i> Free QR Generator
+                </h1>
+                <p class="text-slate-400 text-sm mt-1 flex items-center gap-2">
+                    <i class="fas fa-shield-alt text-cyan-500"></i> 100% client-side · no data leaves your browser
+                </p>
+            </div>
+            <div class="flex items-center gap-3 text-xs text-slate-400">
+                <span class="bg-slate-900/80 border border-slate-700 rounded-full px-3 py-1.5">
+                    <i class="fas fa-history mr-1 text-cyan-400"></i> History saved locally
+                </span>
+            </div>
+        </header>
+
+        <!-- Main Grid: Left = Tabs + Inputs, Right = Canvas + Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+
+            <!-- LEFT COLUMN (2/5) -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Glass Tabs -->
+                <div class="glass-card rounded-2xl p-2 flex flex-wrap gap-1">
+                    <button data-tab="url" class="tab-btn flex-1 py-3 px-3 rounded-xl text-sm font-medium transition-all tab-active">
+                        <i class="fas fa-link mr-1.5"></i> URL
+                    </button>
+                    <button data-tab="wifi" class="tab-btn flex-1 py-3 px-3 rounded-xl text-sm font-medium transition-all tab-inactive">
+                        <i class="fas fa-wifi mr-1.5"></i> WiFi
+                    </button>
+                    <button data-tab="whatsapp" class="tab-btn flex-1 py-3 px-3 rounded-xl text-sm font-medium transition-all tab-inactive">
+                        <i class="fab fa-whatsapp mr-1.5"></i> WhatsApp
+                    </button>
+                    <button data-tab="sms" class="tab-btn flex-1 py-3 px-3 rounded-xl text-sm font-medium transition-all tab-inactive">
+                        <i class="fas fa-sms mr-1.5"></i> SMS
+                    </button>
+                </div>
+
+                <!-- Tab Content Panels -->
+                <div id="tabPanel" class="glass-card rounded-2xl p-6 space-y-4">
+                    <!-- URL Panel -->
+                    <div id="panel-url" class="tab-panel space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">
+                                <i class="fas fa-globe mr-1.5"></i> Website URL
+                            </label>
+                            <input id="urlInput" type="url" placeholder="https://example.com" 
+                                class="neon-input w-full rounded-xl px-4 py-3 text-sm placeholder-slate-500">
+                        </div>
+                        <p class="text-xs text-slate-500">Enter the full URL to encode into the QR code.</p>
+                    </div>
+
+                    <!-- WiFi Panel -->
+                    <div id="panel-wifi" class="tab-panel hidden space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">
+                                <i class="fas fa-wifi mr-1.5"></i> Network Name (SSID)
+                            </label>
+                            <input id="wifiSsid" type="text" placeholder="MyWiFiNetwork" 
+                                class="neon-input w-full rounded-xl px-4 py-3 text-sm placeholder-slate-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">
+                                <i class="fas fa-lock mr-1.5"></i> Password
+                            </label>
+                            <input id="wifiPassword" type="text" placeholder="••••••••" 
+                                class="neon-input w-full rounded-xl px-4 py-3 text-sm placeholder-slate-500">
+                        </div>
+                        <p class="text-xs text-slate-500">Payload: WIFI:S:[SSID];T:WPA;P:[PASSWORD];;</p>
+                    </div>
+
+                    <!-- WhatsApp Panel -->
+                    <div id="panel-whatsapp" class="tab-panel hidden space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">
+                                <i class="fas fa-phone mr-1.5"></i> Phone Number (with country code)
+                            </label>
+                            <input id="whatsappPhone" type="tel" placeholder="+1234567890" 
+                                class="neon-input w-full rounded-xl px-4 py-3 text-sm placeholder-slate-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">
+                                <i class="fas fa-comment mr-1.5"></i> Pre-filled Message
+                            </label>
+                            <input id="whatsappMessage" type="text" placeholder="Hello, I'm interested!" 
+                                class="neon-input w-full rounded-xl px-4 py-3 text-sm placeholder-slate-500">
+                        </div>
+                        <p class="text-xs text-slate-500">Payload: https://wa.me/[Phone]?text=[Message]</p>
+                    </div>
+
+                    <!-- SMS Panel -->
+                    <div id="panel-sms" class="tab-panel hidden space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">
+                                <i class="fas fa-phone mr-1.5"></i> Recipient Phone
+                            </label>
+                            <input id="smsPhone" type="tel" placeholder="+1234567890" 
+                                class="neon-input w-full rounded-xl px-4 py-3 text-sm placeholder-slate-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">
+                                <i class="fas fa-comment mr-1.5"></i> Body Message
+                            </label>
+                            <input id="smsMessage" type="text" placeholder="Hello from SMS" 
+                                class="neon-input w-full rounded-xl px-4 py-3 text-sm placeholder-slate-500">
+                        </div>
+                        <p class="text-xs text-slate-500">Payload: SMSTO:[Phone]:[Message]</p>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <button id="generateBtn" class="btn-neon w-full py-3 rounded-xl font-bold text-sm tracking-wide flex items-center justify-center gap-2">
+                        <i class="fas fa-bolt"></i> Generate QR Code
+                    </button>
+                    <p id="payloadPreview" class="text-xs text-slate-500 break-all italic bg-slate-800/40 rounded-lg px-3 py-2 min-h-[2rem]">
+                        <i class="fas fa-code mr-1"></i> Payload preview
+                    </p>
+                </div>
+
+                <!-- History Card -->
+                <div class="glass-card rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                            <i class="fas fa-clock-rotate-left text-cyan-400"></i> Recent History
+                        </h3>
+                        <button id="clearHistoryBtn" class="text-xs text-slate-500 hover:text-red-400 transition-colors" title="Clear history">
+                            <i class="fas fa-trash-can"></i>
+                        </button>
+                    </div>
+                    <div id="historyList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                        <p class="text-xs text-slate-500 italic">No history yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN (3/5) -->
+            <div class="lg:col-span-3 space-y-6">
+                <!-- Canvas + Controls -->
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <!-- Canvas Preview -->
+                        <div class="flex-1 flex items-center justify-center">
+                            <div class="canvas-container rounded-2xl p-4 inline-block">
+                                <canvas id="qrCanvas" width="280" height="280" class="rounded-xl max-w-full h-auto"></canvas>
+                            </div>
+                        </div>
+                        <!-- Controls -->
+                        <div class="flex-1 space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">
+                                    <i class="fas fa-expand mr-1.5"></i> Size: <span id="sizeValue">280</span>px
+                                </label>
+                                <input id="sizeSlider" type="range" min="180" max="600" value="280" step="10"
+                                    class="w-full accent-cyan-400 bg-slate-800 rounded-lg appearance-none h-2 cursor-pointer">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">
+                                        <i class="fas fa-palette mr-1.5"></i> Foreground
+                                    </label>
+                                    <input id="fgColor" type="color" value="#000000" class="w-full h-10 rounded-lg bg-slate-800 border border-slate-700 cursor-pointer">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">
+                                        <i class="fas fa-fill-drip mr-1.5"></i> Background
+                                    </label>
+                                    <input id="bgColor" type="color" value="#ffffff" class="w-full h-10 rounded-lg bg-slate-800 border border-slate-700 cursor-pointer">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">
+                                    <i class="fas fa-image mr-1.5"></i> Center Logo (optional)
+                                </label>
+                                <input id="logoInput" type="file" accept="image/*" 
+                                    class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cyan-500/20 file:text-cyan-300 hover:file:bg-cyan-500/30 file:transition-all cursor-pointer">
+                                <p id="logoName" class="text-xs text-slate-500 mt-1 truncate">No logo selected</p>
+                            </div>
+                            <button id="downloadBtn" class="btn-outline-neon w-full py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2">
+                                <i class="fas fa-download"></i> Download PNG
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Scanner -->
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                            <i class="fas fa-camera text-cyan-400"></i> Live Camera Scanner
+                        </h3>
+                        <button id="scanToggleBtn" class="btn-outline-neon py-1.5 px-4 rounded-lg text-xs font-semibold">
+                            <i class="fas fa-play mr-1"></i> Start Scanner
+                        </button>
+                    </div>
+                    <div id="reader" class="hidden w-full"></div>
+                    <div id="scanResultContainer" class="hidden mt-4">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">
+                            <i class="fas fa-clipboard-check mr-1.5"></i> Scanned Result
+                        </label>
+                        <div class="flex gap-2">
+                            <input id="scanResult" type="text" readonly 
+                                class="neon-input flex-1 rounded-xl px-4 py-2.5 text-sm">
+                            <button id="copyScanBtn" class="btn-outline-neon px-4 rounded-xl text-sm" title="Copy">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p id="scanStatus" class="text-xs text-slate-500 mt-2">Scanner idle. Click "Start Scanner".</p>
+                </div>
+            </div>
+        </div>
+    </div>
+        <!-- SEO Content & FAQ Section for Google Search Ranking & AdSense Approval -->
+    <section class="max-w-5xl mx-auto px-4 py-12 space-y-10 text-slate-300 border-t border-slate-900 mt-12">
+        
+        <div class="text-center space-y-3">
+            <h2 class="text-2xl sm:text-3xl font-bold text-cyan-400">Everything You Need to Know About Custom QR Codes</h2>
+            <p class="text-sm text-slate-400 max-w-2xl mx-auto">Create high-resolution, permanent, and privacy-safe QR codes for your business, home WiFi, and social links without any signup.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-slate-900/40 p-6 rounded-2xl border border-slate-800 space-y-2">
+                <h3 class="text-lg font-bold text-white">📶 How to Create an Auto-Connect WiFi QR Code</h3>
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                    Sharing long WiFi passwords with guests, Airbnb visitors, or cafe customers can be frustrating. Switch to the <strong>WiFi</strong> tab above, enter your exact Network Name (SSID) and Password, and click generate. When anyone scans the code with their phone camera, they connect automatically without typing a single character.
+                </p>
+            </div>
+
+            <div class="bg-slate-900/40 p-6 rounded-2xl border border-slate-800 space-y-2">
+                <h3 class="text-lg font-bold text-white">🎨 Why Add a Custom Logo & Colors?</h3>
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                    Standard black-and-white QR codes look plain and get ignored. Using our <strong>Design Toolkit</strong>, you can match your brand colors and upload your business logo right into the center. Custom branded QR codes increase scan rates by up to 40% on menus, flyers, and product packaging.
+                </p>
+            </div>
+
+            <div class="bg-slate-900/40 p-6 rounded-2xl border border-slate-800 space-y-2">
+                <h3 class="text-lg font-bold text-white">🔒 100% Client-Side Privacy & Security</h3>
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                    Unlike other online QR generators, our tool runs 100% inside your browser. Your WiFi passwords, WhatsApp numbers, and private links are never uploaded to any external server. Even your recent history is stored locally on your own device.
+                </p>
+            </div>
+
+            <div class="bg-slate-900/40 p-6 rounded-2xl border border-slate-800 space-y-2">
+                <h3 class="text-lg font-bold text-white">🔍 Built-in Live Camera QR Scanner</h3>
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                    Need to verify your newly created QR code or read an existing code on your desktop or mobile? Switch to the <strong>Live Camera Scanner</strong> tab, allow camera access, and instantly decode any QR vector without installing extra apps.
+                </p>
+            </div>
+        </div>
+
+        <!-- Frequently Asked Questions (FAQ) -->
+        <div class="bg-slate-900/30 p-6 sm:p-8 rounded-3xl border border-slate-800/80 space-y-6">
+            <h3 class="text-xl font-bold text-cyan-400">Frequently Asked Questions (FAQ)</h3>
+            
+            <div class="space-y-4 text-sm">
+                <div class="border-b border-slate-800/80 pb-3">
+                    <h4 class="font-bold text-white mb-1">Do these QR codes ever expire?</h4>
+                    <p class="text-slate-400 text-xs sm:text-sm">No. All QR codes generated on Free QR Generator are 100% static and permanent. They have no scan limits and will work forever without requiring any paid subscription.</p>
+                </div>
+
+                <div class="border-b border-slate-800/80 pb-3">
+                    <h4 class="font-bold text-white mb-1">Is this tool completely free for commercial business use?</h4>
+                    <p class="text-slate-400 text-xs sm:text-sm">Yes! You can download high-resolution PNG files and print them on restaurant menus, business cards, shop windows, and product labels for free.</p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-1">Do I need to create an account or sign up?</h4>
+                    <p class="text-slate-400 text-xs sm:text-sm">No signup, email, or login is required. Simply enter your details, customize your design, and export your QR code immediately.</p>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+
+      <footer class="border-t border-slate-900/80 py-6 text-center text-xs bg-slate-950/80 space-y-3">
+  <div class="space-x-3 font-medium text-cyan-400">
+    <a href="wifi-qr.html" class="hover:text-cyan-300 transition">WiFi QR Maker</a>
+    <span class="text-slate-600">•</span>
+    <a href="whatsapp-qr.html" class="hover:text-cyan-300 transition">WhatsApp QR Maker</a>
+    <span class="text-slate-600">•</span>
+    <a href="bulk-qr.html" class="hover:text-cyan-300 transition">Bulk QR Generator</a>
+  </div>
+  <div class="space-x-3 font-medium text-slate-400">
+    <a href="index.html" class="hover:text-cyan-400 transition">Home</a>
+    <span class="text-slate-600">•</span>
+    <a href="about.html" class="hover:text-cyan-400 transition">About Us</a>
+    <span class="text-slate-600">•</span>
+    <a href="privacy.html" class="hover:text-cyan-400 transition">Privacy Policy</a>
+    <span class="text-slate-600">•</span>
+    <a href="contact.html" class="hover:text-cyan-400 transition">Contact Us</a>
+  </div>
+  <p class="text-slate-600">© 2026 Free QR Generator. 100% Serverless &amp; Private. Built for Global Creators.</p>
+</footer>
+
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ===================== DOM REFS =====================
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabPanels = {
+                url: document.getElementById('panel-url'),
+                wifi: document.getElementById('panel-wifi'),
+                whatsapp: document.getElementById('panel-whatsapp'),
+                sms: document.getElementById('panel-sms')
+            };
+            const urlInput = document.getElementById('urlInput');
+            const wifiSsid = document.getElementById('wifiSsid');
+            const wifiPassword = document.getElementById('wifiPassword');
+            const whatsappPhone = document.getElementById('whatsappPhone');
+            const whatsappMessage = document.getElementById('whatsappMessage');
+            const smsPhone = document.getElementById('smsPhone');
+            const smsMessage = document.getElementById('smsMessage');
+            const generateBtn = document.getElementById('generateBtn');
+            const payloadPreview = document.getElementById('payloadPreview');
+            const qrCanvas = document.getElementById('qrCanvas');
+            const sizeSlider = document.getElementById('sizeSlider');
+            const sizeValue = document.getElementById('sizeValue');
+            const fgColor = document.getElementById('fgColor');
+            const bgColor = document.getElementById('bgColor');
+            const logoInput = document.getElementById('logoInput');
+            const logoName = document.getElementById('logoName');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const historyList = document.getElementById('historyList');
+            const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+            const scanToggleBtn = document.getElementById('scanToggleBtn');
+            const readerDiv = document.getElementById('reader');
+            const scanResultContainer = document.getElementById('scanResultContainer');
+            const scanResult = document.getElementById('scanResult');
+            const copyScanBtn = document.getElementById('copyScanBtn');
+            const scanStatus = document.getElementById('scanStatus');
+
+            // ===================== STATE =====================
+            let currentTab = 'url';
+            let currentPayload = '';
+            let currentQRDataUrl = null;
+            let logoImage = null;
+            let html5QrCode = null;
+            let scannerRunning = false;
+            let lastHistoryEntries = [];
+
+            const STORAGE_KEY = 'freeQR_history_v1';
+
+            // ===================== TAB SWITCHING =====================
+            function switchTab(tabName) {
+                currentTab = tabName;
+                tabBtns.forEach(btn => {
+                    if (btn.dataset.tab === tabName) {
+                        btn.classList.add('tab-active');
+                        btn.classList.remove('tab-inactive');
+                    } else {
+                        btn.classList.remove('tab-active');
+                        btn.classList.add('tab-inactive');
+                    }
+                });
+                Object.keys(tabPanels).forEach(key => {
+                    if (key === tabName) {
+                        tabPanels[key].classList.remove('hidden');
+                    } else {
+                        tabPanels[key].classList.add('hidden');
+                    }
+                });
+                updatePayloadPreview();
+            }
+
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // ===================== PAYLOAD BUILDER =====================
+            function buildPayload() {
+                let payload = '';
+                if (currentTab === 'url') {
+                    const url = urlInput.value.trim();
+                    if (url) payload = url;
+                } else if (currentTab === 'wifi') {
+                    const ssid = wifiSsid.value.trim();
+                    const pass = wifiPassword.value.trim();
+                    if (ssid) {
+                        payload = `WIFI:S:${ssid};T:WPA;P:${pass};;`;
+                    }
+                } else if (currentTab === 'whatsapp') {
+                    const phone = whatsappPhone.value.trim().replace(/[^0-9+]/g, '');
+                    const msg = whatsappMessage.value.trim();
+                    if (phone) {
+                        payload = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+                    }
+                } else if (currentTab === 'sms') {
+                    const phone = smsPhone.value.trim().replace(/[^0-9+]/g, '');
+                    const msg = smsMessage.value.trim();
+                    if (phone) {
+                        payload = `SMSTO:${phone}:${msg}`;
+                    }
+                }
+                return payload;
+            }
+
+            function updatePayloadPreview() {
+                const payload = buildPayload();
+                currentPayload = payload;
+                if (payload) {
+                    payloadPreview.innerHTML = `<i class="fas fa-code mr-1 text-cyan-400"></i> ${escapeHtml(payload)}`;
+                } else {
+                    payloadPreview.innerHTML = `<i class="fas fa-code mr-1"></i> Payload preview (fill inputs)`;
+                }
+            }
+
+            // Attach input listeners for live preview
+            [urlInput, wifiSsid, wifiPassword, whatsappPhone, whatsappMessage, smsPhone, smsMessage].forEach(el => {
+                el.addEventListener('input', updatePayloadPreview);
+            });
+
+            // ===================== QR GENERATION + CANVAS COMPOSITE =====================
+            function generateQRCode() {
+                const payload = buildPayload();
+                if (!payload) {
+                    showToast('Please fill in the required fields first.', 'error');
+                    return;
+                }
+
+                const size = parseInt(sizeSlider.value, 10);
+                const fg = fgColor.value;
+                const bg = bgColor.value;
+
+                // Use a hidden div for qrcodejs, then draw to canvas
+                const tempDiv = document.createElement('div');
+                tempDiv.style.display = 'none';
+                document.body.appendChild(tempDiv);
+
+                try {
+                    new QRCode(tempDiv, {
+                        text: payload,
+                        width: size,
+                        height: size,
+                        colorDark: fg,
+                        colorLight: bg,
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                } catch (e) {
+                    showToast('QR generation failed: ' + e.message, 'error');
+                    document.body.removeChild(tempDiv);
+                    return;
+                }
+
+                // qrcodejs renders either canvas or img inside tempDiv
+                const qrCanvasEl = tempDiv.querySelector('canvas');
+                const qrImgEl = tempDiv.querySelector('img');
+
+                // Set main canvas dimensions
+                qrCanvas.width = size;
+                qrCanvas.height = size;
+                const ctx = qrCanvas.getContext('2d');
+
+                // Fill background
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, size, size);
+
+                const drawComposite = (sourceImage) => {
+                    // Draw QR onto main canvas
+                    ctx.clearRect(0, 0, size, size);
+                    ctx.fillStyle = bg;
+                    ctx.fillRect(0, 0, size, size);
+
+                    if (sourceImage) {
+                        ctx.drawImage(sourceImage, 0, 0, size, size);
+                    }
+
+                    // Overlay logo if exists
+                    if (logoImage) {
+                        const logoSize = Math.round(size * 0.22);
+                        const x = (size - logoSize) / 2;
+                        const y = (size - logoSize) / 2;
+                        const padding = Math.round(logoSize * 0.12);
+
+                        // Protective white background mask
+                        ctx.save();
+                        ctx.shadowColor = 'rgba(0,0,0,0.3)';
+                        ctx.shadowBlur = 8;
+                        ctx.fillStyle = bg;
+                        const maskRadius = logoSize / 2 + padding;
+                        ctx.beginPath();
+                        ctx.arc(size/2, size/2, maskRadius, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+
+                        // Draw logo
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(size/2, size/2, logoSize/2, 0, Math.PI * 2);
+                        ctx.clip();
+                        ctx.drawImage(logoImage, x, y, logoSize, logoSize);
+                        ctx.restore();
+                    }
+
+                    // Save data URL
+                    currentQRDataUrl = qrCanvas.toDataURL('image/png');
+
+                    // Add to history
+                    addToHistory(payload, currentTab);
+
+                    // Cleanup
+                    if (tempDiv.parentNode) document.body.removeChild(tempDiv);
+                    showToast('QR Code generated successfully!', 'success');
+                };
+
+                if (qrCanvasEl) {
+                    // qrcodejs created a canvas
+                    drawComposite(qrCanvasEl);
+                } else if (qrImgEl && qrImgEl.src) {
+                    // qrcodejs created an img — wait for load
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => drawComposite(img);
+                    img.onerror = () => {
+                        showToast('Could not load QR image.', 'error');
+                        if (tempDiv.parentNode) document.body.removeChild(tempDiv);
+                    };
+                    img.src = qrImgEl.src;
+                } else {
+                    // fallback: sometimes qrcodejs uses innerHTML with table; try to get canvas via query
+                    const innerCanvas = tempDiv.querySelector('canvas');
+                    if (innerCanvas) {
+                        drawComposite(innerCanvas);
+                    } else {
+                        showToast('QR rendering failed. Try again.', 'error');
+                        if (tempDiv.parentNode) document.body.removeChild(tempDiv);
+                    }
+                }
+            }
+
+            // ===================== SLIDER + COLORS LIVE UPDATE =====================
+            sizeSlider.addEventListener('input', () => {
+                sizeValue.textContent = sizeSlider.value;
+                qrCanvas.width = parseInt(sizeSlider.value, 10);
+                qrCanvas.height = parseInt(sizeSlider.value, 10);
+                if (currentPayload) {
+                    // Re-generate with new size
+                    generateQRCode();
+                } else {
+                    // just resize canvas and fill
+                    const ctx = qrCanvas.getContext('2d');
+                    ctx.fillStyle = bgColor.value;
+                    ctx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
+                }
+            });
+
+            fgColor.addEventListener('input', () => {
+                if (currentPayload) generateQRCode();
+            });
+            bgColor.addEventListener('input', () => {
+                if (currentPayload) generateQRCode();
+            });
+
+            // ===================== LOGO UPLOAD =====================
+            logoInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) {
+                    logoImage = null;
+                    logoName.textContent = 'No logo selected';
+                    return;
+                }
+                if (!file.type.startsWith('image/')) {
+                    showToast('Please select a valid image file.', 'error');
+                    logoInput.value = '';
+                    logoImage = null;
+                    logoName.textContent = 'No logo selected';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        logoImage = img;
+                        logoName.textContent = file.name;
+                        if (currentPayload) generateQRCode();
+                    };
+                    img.onerror = () => {
+                        showToast('Could not load logo image.', 'error');
+                        logoImage = null;
+                        logoName.textContent = 'No logo selected';
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // ===================== DOWNLOAD PNG =====================
+            downloadBtn.addEventListener('click', () => {
+                if (!currentQRDataUrl) {
+                    showToast('Generate a QR code first.', 'error');
+                    return;
+                }
+                const a = document.createElement('a');
+                a.href = currentQRDataUrl;
+                a.download = `qr-code-${Date.now()}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast('PNG downloaded!', 'success');
+            });
+
+            // ===================== HISTORY (localStorage) =====================
+            function loadHistory() {
+                try {
+                    const stored = localStorage.getItem(STORAGE_KEY);
+                    if (stored) {
+                        lastHistoryEntries = JSON.parse(stored);
+                        if (!Array.isArray(lastHistoryEntries)) lastHistoryEntries = [];
+                    } else {
+                        lastHistoryEntries = [];
+                    }
+                } catch (e) {
+                    lastHistoryEntries = [];
+                }
+                renderHistory();
+            }
+
+            function saveHistory() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(lastHistoryEntries));
+                } catch (e) {
+                    console.warn('Could not save history', e);
+                }
+                renderHistory();
+            }
+
+            function addToHistory(payload, type) {
+                const entry = {
+                    timestamp: Date.now(),
+                    payload: payload.substring(0, 200),
+                    type: type,
+                    label: payload.substring(0, 50) + (payload.length > 50 ? '…' : '')
+                };
+                lastHistoryEntries.unshift(entry);
+                if (lastHistoryEntries.length > 5) lastHistoryEntries = lastHistoryEntries.slice(0, 5);
+                saveHistory();
+            }
+
+            function renderHistory() {
+                if (!historyList) return;
+                if (lastHistoryEntries.length === 0) {
+                    historyList.innerHTML = `<p class="text-xs text-slate-500 italic">No history yet.</p>`;
+                    return;
+                }
+                let html = '';
+                lastHistoryEntries.forEach((item, idx) => {
+                    const date = new Date(item.timestamp);
+                    const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    const typeIcons = { url: 'fa-link', wifi: 'fa-wifi', whatsapp: 'fa-whatsapp', sms: 'fa-sms' };
+                    const icon = typeIcons[item.type] || 'fa-qrcode';
+                    html += `
+                        <div class="history-item bg-slate-800/40 border border-slate-700 rounded-lg p-2.5 cursor-pointer transition-all flex items-center justify-between gap-2 group" data-index="${idx}">
+                            <div class="flex items-center gap-2 min-w-0 flex-1">
+                                <i class="fas ${icon} text-cyan-400 text-xs"></i>
+                                <div class="min-w-0">
+                                    <p class="text-xs text-slate-200 truncate">${escapeHtml(item.label)}</p>
+                                    <p class="text-[10px] text-slate-500">${timeStr} · ${item.type}</p>
+                                </div>
+                            </div>
+                            <i class="fas fa-rotate-right text-slate-600 group-hover:text-cyan-400 transition-colors text-xs"></i>
+                        </div>
+                    `;
+                });
+                historyList.innerHTML = html;
+
+                // Attach click handlers for reload
+                historyList.querySelectorAll('.history-item').forEach(el => {
+                    el.addEventListener('click', () => {
+                        const idx = parseInt(el.dataset.index, 10);
+                        const item = lastHistoryEntries[idx];
+                        if (item) {
+                            reloadFromHistory(item);
+                        }
+                    });
+                });
+            }
+
+            function reloadFromHistory(item) {
+                // Parse payload back into the appropriate tab
+                if (item.type === 'url') {
+                    switchTab('url');
+                    urlInput.value = item.payload;
+                } else if (item.type === 'wifi') {
+                    switchTab('wifi');
+                    // Parse WIFI:S:...;T:WPA;P:...;;
+                    const match = item.payload.match(/WIFI:S:(.*?);T:WPA;P:(.*?);;/);
+                    if (match) {
+                        wifiSsid.value = match[1];
+                        wifiPassword.value = match[2];
+                    } else {
+                        wifiSsid.value = item.payload;
+                    }
+                } else if (item.type === 'whatsapp') {
+                    switchTab('whatsapp');
+                    try {
+                        const url = new URL(item.payload);
+                        const phone = url.pathname.replace('/', '');
+                        whatsappPhone.value = phone;
+                        whatsappMessage.value = url.searchParams.get('text') || '';
+                    } catch (e) {
+                        whatsappPhone.value = item.payload;
+                    }
+                } else if (item.type === 'sms') {
+                    switchTab('sms');
+                    const match = item.payload.match(/SMSTO:(.*?):(.*)/);
+                    if (match) {
+                        smsPhone.value = match[1];
+                        smsMessage.value = match[2];
+                    } else {
+                        smsPhone.value = item.payload;
+                    }
+                }
+                updatePayloadPreview();
+                generateQRCode();
+                showToast('Reloaded from history', 'success');
+            }
+
+            clearHistoryBtn.addEventListener('click', () => {
+                if (confirm('Clear all history?')) {
+                    lastHistoryEntries = [];
+                    saveHistory();
+                    showToast('History cleared', 'info');
+                }
+            });
+
+            // ===================== LIVE CAMERA SCANNER =====================
+            scanToggleBtn.addEventListener('click', async () => {
+                if (scannerRunning) {
+                    await stopScanner();
+                } else {
+                    await startScanner();
+                }
+            });
+
+            async function startScanner() {
+                try {
+                    scanStatus.textContent = 'Requesting camera access...';
+                    readerDiv.classList.remove('hidden');
+                    scanResultContainer.classList.add('hidden');
+
+                    html5QrCode = new Html5Qrcode('reader');
+                    const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+                    await html5QrCode.start(
+                        { facingMode: 'environment' },
+                        config,
+                        (decodedText) => {
+                            scanResult.value = decodedText;
+                            scanResultContainer.classList.remove('hidden');
+                            scanStatus.textContent = '✅ QR scanned successfully!';
+                            showToast('QR code scanned!', 'success');
+                            // Auto-stop after successful scan
+                            stopScanner();
+                        },
+                        () => { /* ignore per-frame errors */ }
+                    );
+
+                    scannerRunning = true;
+                    scanToggleBtn.innerHTML = '<i class="fas fa-stop mr-1"></i> Stop Scanner';
+                    scanToggleBtn.classList.add('bg-red-500/20', 'border-red-500', 'text-red-300');
+                    scanToggleBtn.classList.remove('border-cyan-400', 'text-cyan-400');
+                    scanStatus.textContent = 'Scanner running... point at a QR code';
+                } catch (err) {
+                    console.error('Scanner error:', err);
+                    scanStatus.textContent = '❌ Camera error: ' + (err.message || 'Permission denied');
+                    showToast('Camera error: ' + (err.message || 'Permission denied'), 'error');
+                    readerDiv.classList.add('hidden');
+                    scannerRunning = false;
+                    html5QrCode = null;
+                }
+            }
+
+            async function stopScanner() {
+                if (html5QrCode && scannerRunning) {
+                    try {
+                        await html5QrCode.stop();
+                        await html5QrCode.clear();
+                    } catch (e) {
+                        console.warn('Stop error', e);
+                    }
+                }
+                scannerRunning = false;
+                html5QrCode = null;
+                readerDiv.classList.add('hidden');
+                scanToggleBtn.innerHTML = '<i class="fas fa-play mr-1"></i> Start Scanner';
+                scanToggleBtn.classList.remove('bg-red-500/20', 'border-red-500', 'text-red-300');
+                scanToggleBtn.classList.add('border-cyan-400', 'text-cyan-400');
+                scanStatus.textContent = 'Scanner stopped.';
+            }
+
+            copyScanBtn.addEventListener('click', async () => {
+                const text = scanResult.value;
+                if (!text) return;
+                try {
+                    await navigator.clipboard.writeText(text);
+                    showToast('Copied to clipboard!', 'success');
+                } catch (e) {
+                    scanResult.select();
+                    document.execCommand('copy');
+                    showToast('Copied!', 'success');
+                }
+            });
+
+            // ===================== UTILITIES =====================
+            function escapeHtml(unsafe) {
+                if (!unsafe) return '';
+                return String(unsafe).replace(/[&<>"']/g, function(m) {
+                    if (m === '&') return '&amp;';
+                    if (m === '<') return '&lt;';
+                    if (m === '>') return '&gt;';
+                    if (m === '"') return '&quot;';
+                    if (m === "'") return '&#039;';
+                    return m;
+                });
+            }
+
+            function showToast(message, type = 'info') {
+                const toast = document.createElement('div');
+                const colors = {
+                    success: 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200',
+                    error: 'bg-red-500/20 border-red-500/50 text-red-200',
+                    info: 'bg-cyan-500/20 border-cyan-500/50 text-cyan-200'
+                };
+                const icons = {
+                    success: 'fa-check-circle',
+                    error: 'fa-exclamation-circle',
+                    info: 'fa-info-circle'
+                };
+                toast.className = `fixed bottom-6 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-xl shadow-2xl text-sm font-medium z-50 animate-fade-in backdrop-blur-md border ${colors[type] || colors.info}`;
+                toast.innerHTML = `<i class="fas ${icons[type] || icons.info} mr-2"></i>${escapeHtml(message)}`;
+                document.body.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.3s';
+                    setTimeout(() => toast.remove(), 300);
+                }, 2800);
+            }
+
+            // ===================== GENERATE BUTTON =====================
+            generateBtn.addEventListener('click', generateQRCode);
+
+            // ===================== INIT =====================
+            function init() {
+                // Set default canvas background
+                const ctx = qrCanvas.getContext('2d');
+                ctx.fillStyle = bgColor.value;
+                ctx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
+
+                // Load history from localStorage
+                loadHistory();
+
+                // Initial payload preview
+                updatePayloadPreview();
+
+                // If there's any history, maybe auto-generate the most recent? optional. We'll leave blank.
+                // But we can show a friendly blank canvas message.
+                ctx.font = '14px sans-serif';
+                ctx.fillStyle = '#475569';
+                ctx.textAlign = 'center';
+                ctx.fillText('Fill inputs & generate', qrCanvas.width / 2, qrCanvas.height / 2);
+
+                // Cleanup scanner on page unload
+                window.addEventListener('beforeunload', () => {
+                    if (scannerRunning) stopScanner();
+                });
+            }
+
+            init();
+
+        })();
+    </script>
+</body>
+</html>
